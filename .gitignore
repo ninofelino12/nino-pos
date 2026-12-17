@@ -6,3 +6,5 @@ felino-pos
 
 # OS
 .DS_Store
+.vercel
+.env*
