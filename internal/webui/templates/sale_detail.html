@@ -1,0 +1,50 @@
+{{define "content"}}
+<div class="o-page-head">
+  <div>
+    <div class="sub"><a href="/sales" style="color:var(--o-purple);text-decoration:none">← Penjualan</a></div>
+    <h1>{{.Sale.invoice_number}}</h1>
+  </div>
+  <div class="o-actions">
+    <span class="badge {{.Sale.tone}}">{{.Sale.status_label}}</span>
+    <a class="btn" href="/sales/{{.Sale.id}}/receipt">Cetak Struk</a>
+    {{if and (eq .Sale.status "completed") (ne .User.role "gudang")}}<a class="btn btn-danger" href="/refunds/new?sale_id={{.Sale.id}}">Buat Refund</a>{{end}}
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h3>Informasi Transaksi</h3>
+    <table class="simple-table">
+      <tr><td>Tanggal</td><td>{{.Sale.created_at}}</td></tr>
+      <tr><td>Kasir</td><td>{{.Sale.cashier_name}}</td></tr>
+      <tr><td>Cabang</td><td>{{.Sale.branch_name}}</td></tr>
+      <tr><td>Pelanggan</td><td>{{if .Sale.customer_name}}{{.Sale.customer_name}}{{else}}—{{end}}</td></tr>
+      <tr><td>Metode bayar</td><td>{{.Sale.payment_method}}</td></tr>
+      <tr><td>Catatan</td><td>{{.Sale.notes}}</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Ringkasan Pembayaran</h3>
+    <table class="simple-table">
+      <tr><td>Subtotal</td><td class="num">{{rp .Sale.subtotal}}</td></tr>
+      <tr><td>Diskon</td><td class="num">- {{rp .Sale.discount}}</td></tr>
+      <tr><td>Pajak</td><td class="num">{{rp .Sale.tax}}</td></tr>
+      <tr><td><b>Total</b></td><td class="num"><b>{{rp .Sale.total}}</b></td></tr>
+      <tr><td>Dibayar</td><td class="num">{{rp .Sale.amount_paid}}</td></tr>
+      <tr><td>Kembalian</td><td class="num">{{rp .Sale.change_amount}}</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Item Terjual</h3>
+  <table class="simple-table">
+    <thead><tr><th>Produk</th><th class="num">Harga</th><th class="num">Qty</th><th class="num">Subtotal</th></tr></thead>
+    <tbody>
+      {{range .Items}}
+      <tr><td>{{.product_name}}</td><td class="num">{{rp .price}}</td><td class="num">{{.qty}}</td><td class="num">{{rp .subtotal}}</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}

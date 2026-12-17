@@ -1,0 +1,48 @@
+{{define "content"}}
+<div class="o-page-head">
+  <div>
+    <div class="sub"><a href="/stock" style="color:var(--o-purple);text-decoration:none">← Stok</a></div>
+    <h1>Penyesuaian Stok</h1>
+  </div>
+</div>
+<div class="o-form" style="max-width:640px">
+  <form method="post" action="/stock/adjust">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="field">
+      <label class="req">Produk</label>
+      <select name="product_id" required>
+        <option value="">— Pilih produk —</option>
+        {{range .Products}}<option value="{{.Value}}">{{.Label}}</option>{{end}}
+      </select>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label class="req">Cabang</label>
+        <select name="branch_id" required>
+          {{range .Branches}}<option value="{{.Value}}">{{.Label}}</option>{{end}}
+        </select>
+      </div>
+      <div class="field">
+        <label class="req">Jenis</label>
+        <select name="type" required>
+          <option value="in">Stok masuk (+)</option>
+          <option value="out">Stok keluar (-)</option>
+          <option value="adjust">Sesuaikan jadi (angka absolut)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="req">Jumlah</label>
+        <input type="number" name="qty" min="0" step="1" required value="1">
+      </div>
+      <div class="field">
+        <label>Catatan</label>
+        <input type="text" name="note" placeholder="Alasan penyesuaian">
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn" href="/stock">Batal</a>
+      <button type="submit" class="btn btn-primary">Simpan</button>
+    </div>
+  </form>
+</div>
+{{end}}

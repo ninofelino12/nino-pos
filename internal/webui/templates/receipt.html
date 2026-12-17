@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Struk {{.Sale.invoice_number}}</title>
+  <link rel="stylesheet" href="/static/css/pico.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="app">
+<div class="receipt-toolbar no-print">
+  <button type="button" class="btn btn-primary" onclick="window.print()">Cetak Struk</button>
+  <a class="btn" href="/sales/{{.Sale.id}}">Kembali</a>
+  <a class="btn" href="/pos">Kasir</a>
+</div>
+<div class="receipt-page">
+  <h2>{{.StoreName}}</h2>
+  <div class="center small">{{.StoreAddress}}</div>
+  <div class="center small">{{.StorePhone}}</div>
+  <div class="line"></div>
+  <table>
+    <tr><td>Invoice</td><td class="r">{{.Sale.invoice_number}}</td></tr>
+    <tr><td>Tanggal</td><td class="r">{{.Sale.created_at}}</td></tr>
+    <tr><td>Kasir</td><td class="r">{{.Sale.cashier_name}}</td></tr>
+    <tr><td>Cabang</td><td class="r">{{.Sale.branch_name}}</td></tr>
+    {{if .Sale.customer_name}}<tr><td>Pelanggan</td><td class="r">{{.Sale.customer_name}}</td></tr>{{end}}
+  </table>
+  <div class="line"></div>
+  <table>
+    {{range .Items}}
+    <tr><td colspan="3">{{.product_name}}</td></tr>
+    <tr><td>{{.qty}} x {{rp .price}}</td><td></td><td class="r">{{rp .subtotal}}</td></tr>
+    {{end}}
+  </table>
+  <div class="line"></div>
+  <table>
+    <tr><td>Subtotal</td><td class="r">{{rp .Sale.subtotal}}</td></tr>
+    {{if .Sale.discount}}<tr><td>Diskon</td><td class="r">- {{rp .Sale.discount}}</td></tr>{{end}}
+    <tr><td>Pajak</td><td class="r">{{rp .Sale.tax}}</td></tr>
+    <tr><td><b>Total</b></td><td class="r"><b>{{rp .Sale.total}}</b></td></tr>
+    <tr><td>Bayar ({{.Sale.payment_method}})</td><td class="r">{{rp .Sale.amount_paid}}</td></tr>
+    <tr><td>Kembali</td><td class="r">{{rp .Sale.change_amount}}</td></tr>
+  </table>
+  <div class="line"></div>
+  <div class="center small">{{.ReceiptFooter}}</div>
+</div>
+</body>
+</html>

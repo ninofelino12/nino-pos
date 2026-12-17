@@ -1,0 +1,52 @@
+{{define "content"}}
+<div class="o-page-head">
+  <div>
+    <div class="sub"><a href="/purchases" style="color:var(--o-purple);text-decoration:none">← Pembelian</a></div>
+    <h1>{{.Purchase.invoice_number}}</h1>
+  </div>
+  <div class="o-actions">
+    <span class="badge {{.Purchase.tone}}">{{.Purchase.status_label}}</span>
+    {{if ne .Purchase.status "received"}}{{if ne .Purchase.status "cancelled"}}
+    <form method="post" action="/purchases/{{.Purchase.id}}/receive" style="margin:0" data-confirm="Terima barang dan tambahkan stok?">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button type="submit" class="btn btn-primary">Terima Barang</button>
+    </form>
+    <form method="post" action="/purchases/{{.Purchase.id}}/cancel" style="margin:0" data-confirm="Batalkan pembelian ini?">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button type="submit" class="btn btn-danger">Batalkan</button>
+    </form>
+    {{end}}{{end}}
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h3>Informasi Pembelian</h3>
+    <table class="simple-table">
+      <tr><td>Tanggal</td><td>{{.Purchase.created_at}}</td></tr>
+      <tr><td>Supplier</td><td>{{if .Purchase.supplier_name}}{{.Purchase.supplier_name}}{{else}}—{{end}}</td></tr>
+      <tr><td>Cabang</td><td>{{.Purchase.branch_name}}</td></tr>
+      <tr><td>Catatan</td><td>{{.Purchase.notes}}</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Ringkasan</h3>
+    <table class="simple-table">
+      <tr><td>Total item</td><td class="num">{{.Purchase.item_count}}</td></tr>
+      <tr><td><b>Total nilai</b></td><td class="num"><b>{{rp .Purchase.total}}</b></td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Item Pembelian</h3>
+  <table class="simple-table">
+    <thead><tr><th>Produk</th><th class="num">Qty</th><th class="num">Harga Beli</th><th class="num">Subtotal</th></tr></thead>
+    <tbody>
+      {{range .Items}}
+      <tr><td>{{.product_name}}</td><td class="num">{{.qty}}</td><td class="num">{{rp .price}}</td><td class="num">{{rp .subtotal}}</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}

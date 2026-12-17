@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · FELINO POS</title>
+  <link rel="stylesheet" href="/static/css/pico.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="app">
+{{if .Bare}}
+  {{template "content" .}}
+{{else}}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/" style="text-decoration:none">
+      <span class="dot"></span>
+      <span>FELINO POS<small>Point of Sale</small></span>
+    </a>
+    <nav>
+      {{range .Nav}}
+        {{if .Group}}<div class="nav-group">{{.Group}}</div>{{end}}
+        <a href="{{.URL}}" class="{{if eq .Key $.Active}}active{{end}}"><span class="ico">{{.Icon}}</span>{{.Label}}</a>
+      {{end}}
+    </nav>
+  </aside>
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="crumb">
+        <button type="button" class="burger" id="burger" aria-label="Menu">☰</button>
+        <b>{{.Title}}</b>
+      </div>
+      <div class="user-box">
+        <span class="avatar">{{.Initial}}</span>
+        <span>{{.User.name}} <span class="badge badge-purple">{{.User.role}}</span></span>
+        <form method="post" action="/logout" style="display:inline;margin:0">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button type="submit" class="link">Keluar</button>
+        </form>
+      </div>
+    </header>
+    <main class="content">
+      {{if .Flash}}<div class="alert alert-success">{{.Flash}}</div>{{end}}
+      {{if .Error}}<div class="alert alert-error">{{.Error}}</div>{{end}}
+      {{template "content" .}}
+    </main>
+  </div>
+</div>
+{{end}}
+<script src="/static/js/app.js"></script>
+</body>
+</html>

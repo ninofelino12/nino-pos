@@ -1,0 +1,104 @@
+{{define "content"}}
+<div class="o-page-head">
+  <div>
+    <h1>{{.Res.Title}}</h1>
+    <div class="sub">{{.Total}} data{{if gt .Total 0}} · menampilkan {{.From}}–{{.To}}{{end}}</div>
+  </div>
+  <div class="o-actions">
+    {{if not .ReadOnly}}<a class="btn btn-primary" href="{{.Res.BasePath}}/new">+ New</a>{{end}}
+  </div>
+</div>
+
+<div class="o-list" id="list-{{.Res.Key}}">
+  <form method="get" action="{{.Res.BasePath}}" class="o-toolbar" id="list-filter-form">
+    <input type="search" name="q" value="{{.Q}}" placeholder="Cari {{.Res.Title}}...">
+    {{if .FilterFields}}
+      {{range .FilterFields}}
+      <select name="f_{{.Name}}" title="Filter {{.Label}}" onchange="this.form.submit()">
+        <option value="">Filter: {{.Label}}</option>
+        {{$cur := .Current}}
+        {{range .Options}}<option value="{{.Value}}" {{if eq .Value $cur}}selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+      {{end}}
+    {{end}}
+    {{if .GroupFields}}
+    <select name="g" title="Group By" onchange="this.form.submit()">
+      <option value="">Group By</option>
+      {{range .GroupFields}}<option value="{{.Name}}" {{if eq .Name $.Group}}selected{{end}}>{{.Label}}</option>{{end}}
+    </select>
+    {{end}}
+    {{if .SortFields}}
+    <select name="sort" title="Sort" onchange="this.form.submit()">
+      <option value="">Sort</option>
+      {{range .SortFields}}
+      <option value="{{.Name}}" {{if eq .Name $.Sort}}selected{{end}}>{{.Label}} ↑</option>
+      <option value="-{{.Name}}" {{if eq (printf "-%s" .Name) $.Sort}}selected{{end}}>{{.Label}} ↓</option>
+      {{end}}
+    </select>
+    {{end}}
+    <select name="per" onchange="this.form.submit()" title="Baris per halaman">
+      {{range .PerOptions}}<option value="{{.}}" {{if eq . $.Per}}selected{{end}}>{{.}} / hal</option>{{end}}
+    </select>
+    <button type="submit" class="btn btn-sm">Terapkan</button>
+    {{if .HasFilter}}<a class="btn btn-sm" href="{{.Res.BasePath}}">Reset</a>{{end}}
+    <span class="spacer"></span>
+    <div class="cols-menu" data-cols-key="{{.Res.Key}}">
+      <button type="button" class="btn btn-sm cols-trigger">Kolom ▾</button>
+      <div class="cols-panel">
+        {{range .Columns}}
+        <label><input type="checkbox" data-col="{{.Name}}" checked> {{.Label}}</label>
+        {{end}}
+      </div>
+    </div>
+  </form>
+
+  <form method="post" action="{{.Res.BasePath}}/bulk" id="bulk-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="action" id="bulk-action-input" value="">
+    <input type="hidden" name="back" value="{{.BackURL}}">
+    <div class="o-bulkbar" id="bulkbar">
+      <b><span id="bulk-count">0</span> dipilih</b>
+      <button type="button" class="btn btn-sm" data-bulk-action="activate">Aktifkan</button>
+      <button type="button" class="btn btn-sm" data-bulk-action="deactivate">Nonaktifkan</button>
+      <button type="button" class="btn btn-sm btn-danger" data-bulk-action="delete">Hapus</button>
+    </div>
+  </form>
+
+  <div class="o-table-wrap">
+    <table class="o-table">
+      <thead>
+        <tr>
+          <th class="col-check"><input type="checkbox" id="check-all" aria-label="Pilih semua"></th>
+          {{range .Columns}}<th data-col="{{.Name}}" class="{{if .Money}}num{{end}}">{{.Label}}</th>{{end}}
+          {{if not .ReadOnly}}<th class="actions" data-col="__actions">Aksi</th>{{end}}
+        </tr>
+      </thead>
+      <tbody>
+        {{if not .Rows}}
+        <tr><td colspan="99" class="o-empty">Belum ada data. Klik tombol New untuk menambah.</td></tr>
+        {{end}}
+        {{range .Rows}}
+        {{$row := .}}
+        <tr data-href="{{$.Res.BasePath}}/{{index . "id"}}">
+          <td class="col-check"><input type="checkbox" class="row-check" value="{{index . "id"}}" aria-label="Pilih baris"></td>
+          {{range $.Columns}}<td data-col="{{.Name}}" class="{{if .Money}}num{{end}}">{{cell . $row}}</td>{{end}}
+          {{if not $.ReadOnly}}
+          <td class="actions" data-col="__actions">
+            <a class="btn btn-sm" href="{{$.Res.BasePath}}/{{index . "id"}}">Lihat</a>
+          </td>
+          {{end}}
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  <div class="o-pager">
+    <span>{{.Total}} data · halaman {{.Page}} dari {{.Pages}}</span>
+    <div class="pages">
+      {{if .PrevURL}}<a href="{{.PrevURL}}">‹ Sebelumnya</a>{{end}}
+      {{range .PageNums}}{{if .Cur}}<span class="cur">{{.N}}</span>{{else}}<a href="{{.URL}}">{{.N}}</a>{{end}}{{end}}
+      {{if .NextURL}}<a href="{{.NextURL}}">Berikutnya ›</a>{{end}}
+    </div>
+  </div>
+</div>
+{{end}}

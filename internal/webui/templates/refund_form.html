@@ -1,0 +1,52 @@
+{{define "content"}}
+<div class="o-page-head">
+  <div>
+    <div class="sub"><a href="/refunds" style="color:var(--o-purple);text-decoration:none">← Refund</a></div>
+    <h1>Buat Refund</h1>
+  </div>
+</div>
+<div class="o-form" style="max-width:760px">
+  <form method="get" action="/refunds/new" style="margin-bottom:16px">
+    <div class="field">
+      <label>Pilih Transaksi</label>
+      <select name="sale_id" onchange="this.form.submit()">
+        <option value="">— Pilih transaksi —</option>
+        {{range .Sales}}<option value="{{.Value}}" {{if eq .Value $.SaleID}}selected{{end}}>{{.Label}}</option>{{end}}
+      </select>
+    </div>
+  </form>
+
+  {{if .Sale}}
+  <form method="post" action="/refunds">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <input type="hidden" name="sale_id" value="{{.Sale.id}}">
+    <div class="alert alert-info">Transaksi {{.Sale.invoice_number}} · {{.Sale.created_at}} · Total {{rp .Sale.total}}</div>
+    <h3 style="font-size:13px;margin:8px 0">Pilih item yang diretur</h3>
+    <table class="simple-table">
+      <thead><tr><th>Produk</th><th class="num">Harga</th><th class="num">Terjual</th><th class="num" style="width:120px">Qty Retur</th><th class="num">Subtotal</th></tr></thead>
+      <tbody>
+        {{range .Items}}
+        <tr data-price="{{.price}}">
+          <td>{{.product_name}}</td>
+          <td class="num">{{rp .price}}</td>
+          <td class="num">{{.qty}}</td>
+          <td class="num"><input type="number" name="qty_{{.id}}" min="0" max="{{.qty}}" step="1" value="0" style="text-align:right;height:30px;margin:0;font-size:13px"></td>
+          <td class="num">—</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    <div class="field" style="margin-top:12px">
+      <label>Alasan refund</label>
+      <input type="text" name="reason" placeholder="Contoh: barang rusak" required>
+    </div>
+    <div class="form-actions">
+      <a class="btn" href="/refunds">Batal</a>
+      <button type="submit" class="btn btn-primary">Ajukan Refund</button>
+    </div>
+  </form>
+  {{else}}
+  <div class="muted small">Pilih transaksi terlebih dahulu. Hanya transaksi berstatus selesai yang bisa direfund.</div>
+  {{end}}
+</div>
+{{end}}

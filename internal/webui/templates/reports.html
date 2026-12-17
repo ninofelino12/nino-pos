@@ -1,0 +1,52 @@
+{{define "content"}}
+<div class="o-page-head">
+  <div>
+    <h1>Laporan</h1>
+    <div class="sub">Laporan penjualan, laba, stok, kasir, dan cabang</div>
+  </div>
+  <div class="o-actions">
+    <a class="btn btn-primary" href="/reports?tab={{.Tab}}&from={{.From}}&to={{.To}}&export=csv">Export CSV</a>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" action="/reports" class="o-toolbar" style="border:none;padding:0;background:none">
+    <input type="hidden" name="tab" value="{{.Tab}}">
+    <label class="inline">Dari <input type="date" name="from" value="{{.From}}" style="height:32px;margin:0;font-size:13px;width:auto"></label>
+    <label class="inline">Sampai <input type="date" name="to" value="{{.To}}" style="height:32px;margin:0;font-size:13px;width:auto"></label>
+    <button type="submit" class="btn btn-sm">Tampilkan</button>
+  </form>
+</div>
+
+<div class="tabbed">
+  <div class="tabs">
+    <button type="button" class="{{if eq .Tab "penjualan"}}active{{end}}" onclick="location='/reports?tab=penjualan&from={{.From}}&to={{.To}}'">Penjualan Harian</button>
+    <button type="button" class="{{if eq .Tab "bulanan"}}active{{end}}" onclick="location='/reports?tab=bulanan&from={{.From}}&to={{.To}}'">Penjualan Bulanan</button>
+    <button type="button" class="{{if eq .Tab "laba"}}active{{end}}" onclick="location='/reports?tab=laba&from={{.From}}&to={{.To}}'">Laba Kotor</button>
+    <button type="button" class="{{if eq .Tab "stok"}}active{{end}}" onclick="location='/reports?tab=stok&from={{.From}}&to={{.To}}'">Stok</button>
+    <button type="button" class="{{if eq .Tab "kasir"}}active{{end}}" onclick="location='/reports?tab=kasir&from={{.From}}&to={{.To}}'">Per Kasir</button>
+    <button type="button" class="{{if eq .Tab "cabang"}}active{{end}}" onclick="location='/reports?tab=cabang&from={{.From}}&to={{.To}}'">Per Cabang</button>
+  </div>
+
+  <div class="card">
+    <h3>{{.ReportTitle}}</h3>
+    {{if .Summary}}<div class="alert alert-info">{{.Summary}}</div>{{end}}
+    <div class="o-table-wrap">
+      <table class="o-table">
+        <thead>
+          <tr>{{range .Cols}}<th class="{{if .Money}}num{{end}}">{{.Label}}</th>{{end}}</tr>
+        </thead>
+        <tbody>
+          {{if not .Rows}}<tr><td colspan="99" class="o-empty">Tidak ada data pada periode ini.</td></tr>{{end}}
+          {{range .Rows}}
+          {{$row := .}}
+          <tr>
+            {{range $.Cols}}<td class="{{if .Money}}num{{end}}">{{cell . $row}}</td>{{end}}
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{{end}}

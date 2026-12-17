@@ -1,0 +1,45 @@
+{{define "content"}}
+<div class="o-page-head">
+  <div>
+    <h1>Pengaturan</h1>
+    <div class="sub">Profil toko, pajak, dan struk</div>
+  </div>
+  <div class="o-actions">
+    <a class="btn" href="/users">Manajemen Pengguna</a>
+  </div>
+</div>
+<div class="o-form" style="max-width:720px">
+  <form method="post" action="/settings">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="form-grid">
+      <div class="field full">
+        <label class="req">Nama Toko</label>
+        <input type="text" name="store_name" value="{{index .Values "store_name"}}" required>
+      </div>
+      <div class="field full">
+        <label>Alamat</label>
+        <textarea name="store_address">{{index .Values "store_address"}}</textarea>
+      </div>
+      <div class="field">
+        <label>Telepon</label>
+        <input type="text" name="store_phone" value="{{index .Values "store_phone"}}">
+      </div>
+      <div class="field">
+        <label>Pajak default (%)</label>
+        <input type="number" name="tax_percent" min="0" max="100" step="0.1" value="{{index .Values "tax_percent"}}">
+      </div>
+      <div class="field full">
+        <label>Footer Struk</label>
+        <input type="text" name="receipt_footer" value="{{index .Values "receipt_footer"}}">
+      </div>
+      <div class="field full">
+        <label>URL Logo (opsional)</label>
+        <input type="text" name="logo_url" value="{{index .Values "logo_url"}}" placeholder="https://...">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+  </form>
+</div>
+{{end}}

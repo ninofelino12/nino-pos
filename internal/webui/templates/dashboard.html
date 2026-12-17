@@ -1,0 +1,91 @@
+{{define "content"}}
+<div class="o-page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <div class="sub">Ringkasan toko hari ini</div>
+  </div>
+  <div class="o-actions">
+    <a class="btn btn-primary" href="/pos">Buka Kasir</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat">
+    <div class="label">Penjualan hari ini</div>
+    <div class="value purple">{{rp .TodayTotal}}</div>
+    <div class="small muted">{{.TodayCount}} transaksi</div>
+  </div>
+  <div class="stat">
+    <div class="label">Penjualan bulan ini</div>
+    <div class="value">{{rp .MonthTotal}}</div>
+    <div class="small muted">{{.MonthCount}} transaksi</div>
+  </div>
+  <div class="stat">
+    <div class="label">Produk</div>
+    <div class="value">{{.ProductCount}}</div>
+    <div class="small muted">{{.LowStockCount}} stok menipis</div>
+  </div>
+  <div class="stat">
+    <div class="label">Pelanggan</div>
+    <div class="value">{{.CustomerCount}}</div>
+    <div class="small muted">{{.MemberCount}} member</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h3>Grafik penjualan 7 hari terakhir</h3>
+    <div class="chart-bars">
+      {{range .Chart}}
+      <div class="bar-wrap">
+        <span class="bar-val">{{if gt .Total 0}}{{rpShort .Total}}{{end}}</span>
+        <div class="bar" style="height: {{.Height}}%"></div>
+        <span class="bar-label">{{.Label}}</span>
+      </div>
+      {{end}}
+    </div>
+  </div>
+  <div class="card">
+    <h3>Produk terlaris bulan ini</h3>
+    {{if .TopProducts}}
+    <table class="simple-table">
+      <thead><tr><th>Produk</th><th class="num">Terjual</th><th class="num">Total</th></tr></thead>
+      <tbody>
+        {{range .TopProducts}}
+        <tr><td>{{.name}}</td><td class="num">{{.qty}}</td><td class="num">{{rp .total}}</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}<div class="muted small">Belum ada penjualan bulan ini.</div>{{end}}
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h3>Stok menipis</h3>
+    {{if .LowStock}}
+    <table class="simple-table">
+      <thead><tr><th>Produk</th><th class="num">Stok</th><th class="num">Min</th></tr></thead>
+      <tbody>
+        {{range .LowStock}}
+        <tr><td><a href="/products/{{.id}}" style="color:var(--o-text);text-decoration:none">{{.name}}</a></td><td class="num"><span class="badge badge-danger">{{.qty}}</span></td><td class="num">{{.stock_min}}</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}<div class="muted small">Semua stok aman.</div>{{end}}
+  </div>
+  <div class="card">
+    <h3>Transaksi terbaru</h3>
+    {{if .RecentSales}}
+    <table class="simple-table">
+      <thead><tr><th>Invoice</th><th>Waktu</th><th class="num">Total</th><th>Status</th></tr></thead>
+      <tbody>
+        {{range .RecentSales}}
+        <tr data-href="/sales/{{.id}}" style="cursor:pointer"><td>{{.invoice_number}}</td><td>{{.created_at}}</td><td class="num">{{rp .total}}</td><td><span class="badge {{.tone}}">{{.status_label}}</span></td></tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}<div class="muted small">Belum ada transaksi.</div>{{end}}
+  </div>
+</div>
+{{end}}

@@ -1,0 +1,8 @@
+# Secrets
+.env
+data/
+felino-pos
+*.log
+
+# OS
+.DS_Store

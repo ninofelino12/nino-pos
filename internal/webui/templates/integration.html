@@ -1,0 +1,54 @@
+{{define "content"}}
+<div class="o-page-head">
+  <div>
+    <h1>Integrasi felino-mod</h1>
+    <div class="sub">Neon PostgreSQL read-only dan Firebase Realtime Database</div>
+  </div>
+  <div class="o-actions">
+    <form method="post" action="/integration/sync" style="margin:0">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button type="submit" class="btn btn-primary">Import Ulang Data Neon</button>
+    </form>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h3>Neon PostgreSQL (read-only)</h3>
+    {{if .NeonOK}}
+      <p><span class="badge badge-success">Terhubung</span> lewat <code>felino-mod</code></p>
+      <div class="small muted">Tabel di schema public:</div>
+      <ul class="small" style="margin:6px 0 0 18px">
+        {{range .NeonTables}}<li>{{.}}</li>{{end}}
+      </ul>
+    {{else}}
+      <p><span class="badge badge-danger">Tidak terhubung</span></p>
+      <div class="muted small">{{.NeonError}}</div>
+    {{end}}
+  </div>
+  <div class="card">
+    <h3>Firebase Realtime Database</h3>
+    {{if .RTDBOK}}
+      <p><span class="badge badge-success">Siap</span> Setiap transaksi disimpan ke <code>realtime/sales</code>.</p>
+    {{else}}
+      <p><span class="badge badge-warn">Tidak aktif</span></p>
+      <div class="muted small">{{.RTDBError}}</div>
+    {{end}}
+    <div class="small muted" style="margin-top:8px">Data lokal disimpan di SQLite <code>data/felino.db</code>. Data Neon diimpor sekali saat start jika tabel lokal masih kosong.</div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Data Neon terbaru (read-only)</h3>
+  {{if .NeonOK}}
+  <table class="simple-table">
+    <thead><tr><th>Tabel</th><th class="num">Jumlah baris</th></tr></thead>
+    <tbody>
+      {{range .NeonCounts}}<tr><td>{{.Name}}</td><td class="num">{{.Count}}</td></tr>{{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <div class="muted small">Tidak ada data untuk ditampilkan.</div>
+  {{end}}
+</div>
+{{end}}

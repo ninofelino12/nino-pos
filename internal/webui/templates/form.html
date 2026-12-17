@@ -1,0 +1,72 @@
+{{define "content"}}
+<div class="o-page-head">
+  <div>
+    <div class="sub"><a href="{{.Res.BasePath}}" style="color:var(--o-purple);text-decoration:none">← {{.Res.Title}}</a></div>
+    <h1>{{if .IsNew}}New {{.Res.Title}}{{else}}{{.RecordTitle}}{{end}}</h1>
+  </div>
+  <div class="o-actions">
+    {{if not .IsNew}}<span class="badge badge-purple">#{{.RowID}}</span>{{end}}
+    {{if not .IsNew}}
+      <a class="btn" href="{{.Res.BasePath}}/{{.RowID}}">Discard</a>
+    {{end}}
+  </div>
+</div>
+
+<div class="o-form tabbed">
+  {{if .Tabs}}
+  <div class="tabs">
+    {{range $i, $t := .Tabs}}
+    <button type="button" data-tab="tab-{{$i}}" class="{{if eq $i 0}}active{{end}}">{{$t}}</button>
+    {{end}}
+  </div>
+  {{end}}
+
+  <form method="post" action="{{if .IsNew}}{{.Res.BasePath}}{{else}}{{.Res.BasePath}}/{{.RowID}}{{end}}">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    {{range $i, $t := .Tabs}}
+    <div class="tab-pane {{if eq $i 0}}active{{end}}" id="tab-{{$i}}">
+      <div class="form-grid">
+        {{range $.Fields}}{{if eq .Tab $t}}
+          {{template "field" (dict "F" . "Values" $.Values)}}
+        {{end}}{{end}}
+      </div>
+    </div>
+    {{end}}
+
+    <div class="form-actions">
+      {{if not .IsNew}}
+      <button type="submit" formaction="{{.Res.BasePath}}/{{.RowID}}/delete" formmethod="post" class="btn btn-danger" onclick="return confirm('Hapus data ini?')">Hapus</button>
+      {{end}}
+      <a class="btn" href="{{.Res.BasePath}}">{{if .IsNew}}Batal{{else}}Kembali{{end}}</a>
+      <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+  </form>
+</div>
+{{end}}
+
+{{define "field"}}
+{{$f := .F}}{{$vals := .Values}}
+{{$cur := index $vals $f.Name}}
+<div class="field {{if $f.Full}}full{{end}} {{if eq $f.Type "checkbox"}}check-field{{end}}">
+  {{if eq $f.Type "checkbox"}}
+    <input type="hidden" name="{{$f.Name}}" value="0">
+    <input type="checkbox" id="f_{{$f.Name}}" name="{{$f.Name}}" value="1" {{if eq $cur "1"}}checked{{end}}>
+    <label for="f_{{$f.Name}}">{{$f.Label}}</label>
+  {{else if eq $f.Type "textarea"}}
+    <label for="f_{{$f.Name}}" class="{{if $f.Required}}req{{end}}">{{$f.Label}}</label>
+    <textarea id="f_{{$f.Name}}" name="{{$f.Name}}" placeholder="{{$f.Placeholder}}" {{if $f.Required}}required{{end}}>{{$cur}}</textarea>
+  {{else if eq $f.Type "select"}}
+    <label for="f_{{$f.Name}}" class="{{if $f.Required}}req{{end}}">{{$f.Label}}</label>
+    <select id="f_{{$f.Name}}" name="{{$f.Name}}" {{if $f.Required}}required{{end}} {{if $f.Disabled}}disabled{{end}}>
+      {{if not $f.Required}}<option value="">—</option>{{end}}
+      {{range $f.Options}}<option value="{{.Value}}" {{if eq .Value $cur}}selected{{end}}>{{.Label}}</option>{{end}}
+    </select>
+  {{else}}
+    <label for="f_{{$f.Name}}" class="{{if $f.Required}}req{{end}}">{{$f.Label}}</label>
+    <input id="f_{{$f.Name}}" name="{{$f.Name}}" type="{{if eq $f.Type "password"}}password{{else if eq $f.Type "number"}}number{{else}}text{{end}}"
+      value="{{if eq $f.Type "password"}}{{else}}{{$cur}}{{end}}" placeholder="{{$f.Placeholder}}"
+      {{if eq $f.Type "number"}}step="1"{{end}} {{if $f.Required}}required{{end}} autocomplete="off">
+  {{end}}
+  {{if $f.Help}}<div class="muted small" style="margin-top:3px">{{$f.Help}}</div>{{end}}
+</div>
+{{end}}

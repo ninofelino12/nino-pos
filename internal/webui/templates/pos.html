@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Point of Sale · FELINO POS</title>
+  <link rel="stylesheet" href="/static/css/pico.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="app pos-body">
+<div class="pos-shell" id="pos-root" data-tax="{{.TaxPercent}}">
+  <section class="pos-left">
+    <div class="pos-topbar">
+      <span class="brand">FELINO POS</span>
+      <a class="pos-back" href="/">← Dashboard</a>
+      <input type="text" id="pos-barcode" placeholder="Scan barcode / SKU + Enter" autocomplete="off">
+      <input type="search" id="pos-search" placeholder="Cari produk...">
+      <span style="flex:1"></span>
+      <span class="badge badge-success" id="pos-conn-status">Online</span>
+      <span class="small muted" id="pos-pending" style="display:none">0 tertunda</span>
+      <button type="button" class="btn btn-sm" id="pos-sync" style="display:none">Sinkronkan</button>
+      <span class="small muted">Kasir: {{.User.name}}</span>
+      <form method="post" action="/logout" style="display:inline;margin:0">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <button type="submit" class="btn btn-sm">Keluar</button>
+      </form>
+    </div>
+    <div class="pos-filters">
+      <button type="button" class="active" data-cat="all">Semua</button>
+      {{range .Categories}}
+      <button type="button" data-cat="{{.Value}}">{{.Label}}</button>
+      {{end}}
+    </div>
+    <div class="pos-products" id="pos-grid"></div>
+  </section>
+
+  <aside class="pos-cart">
+    <header>
+      <b>Keranjang</b>
+      <span class="badge badge-purple" id="pos-count">0 item</span>
+    </header>
+    <div class="cart-items" id="cart-items"></div>
+    <footer>
+      <div class="pos-summary">
+        <div class="row"><span>Subtotal</span><span id="pos-subtotal">Rp 0</span></div>
+        <div class="row"><span>Diskon</span><span id="pos-discount-view">- Rp 0</span></div>
+        <div class="row"><span>Pajak ({{.TaxPercent}}%)</span><span id="pos-tax">Rp 0</span></div>
+        <div class="row"><span style="align-self:center;flex:0 0 auto;margin-right:6px" class="small muted">Diskon (Rp)</span>
+          <input type="number" id="pos-discount" min="0" step="1" value="0" style="max-width:120px;text-align:right"></div>
+        <div class="row"><span>Pelanggan</span></div>
+        <select id="pos-customer" name="customer_id" style="margin-bottom:8px">
+          <option value="">— Umum —</option>
+          {{range .Customers}}<option value="{{.Value}}">{{.Label}}</option>{{end}}
+        </select>
+        <div class="row total"><span>Total</span><span id="pos-total">Rp 0</span></div>
+      </div>
+      <button type="button" class="btn btn-primary pay-btn" id="open-pay">Bayar</button>
+    </footer>
+  </aside>
+</div>
+
+<div class="o-modal" id="pay-modal">
+  <div class="box">
+    <h3>Pembayaran</h3>
+    <form method="post" action="/pos/checkout" id="pay-form">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="items" id="pay-items" value="[]">
+      <input type="hidden" name="discount" id="pay-discount" value="0">
+      <input type="hidden" name="customer_id" id="pay-customer" value="">
+      <div class="pos-summary">
+        <div class="row total"><span>Total bayar</span><span id="pay-total">Rp 0</span></div>
+      </div>
+      <label for="pay-method">Metode bayar</label>
+      <select id="pay-method" name="payment_method">
+        <option value="cash">Tunai</option>
+        <option value="card">Kartu</option>
+        <option value="qris">QRIS</option>
+      </select>
+      <label for="pay-amount">Jumlah bayar (Rp)</label>
+      <input type="number" id="pay-amount" name="amount_paid" min="0" step="1" required>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+        <button type="button" class="btn btn-sm" data-quick-cash="{{.QuickCash1}}">{{.QuickCash1}}</button>
+        <button type="button" class="btn btn-sm" data-quick-cash="{{.QuickCash2}}">{{.QuickCash2}}</button>
+        <button type="button" class="btn btn-sm" data-quick-cash="{{.QuickCash3}}">{{.QuickCash3}}</button>
+      </div>
+      <div class="row" style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px">
+        <span>Kembalian</span><b id="pay-change">Rp 0</b>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close-modal>Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="application/json" id="pos-products-data">{{.ProductsJSON}}</script>
+<script src="/static/js/app.js"></script>
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {}); }
+</script>
+<script>
+(function(){
+  var f = document.getElementById('pay-form');
+  if (!f) return;
+  f.addEventListener('submit', function(){
+    var c = document.getElementById('pos-customer');
+    document.getElementById('pay-customer').value = c ? c.value : '';
+  });
+})();
+</script>
+</body>
+</html>

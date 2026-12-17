@@ -1,0 +1,79 @@
+{{define "content"}}
+<div class="o-page-head">
+  <div>
+    <h1>{{.Title}}</h1>
+    <div class="sub">{{.Subtitle}}</div>
+  </div>
+  <div class="o-actions">
+    {{if .NewURL}}<a class="btn btn-primary" href="{{.NewURL}}">{{if .NewLabel}}{{.NewLabel}}{{else}}+ New{{end}}</a>{{end}}
+    {{range .HeadActions}}<a class="btn" href="{{.URL}}">{{.Label}}</a>{{end}}
+  </div>
+</div>
+
+<div class="o-list">
+  <form method="get" action="{{.BasePath}}" class="o-toolbar">
+    <input type="search" name="q" value="{{.Q}}" placeholder="{{.SearchPlaceholder}}">
+    {{range .Filters}}
+    <select name="{{.Name}}" onchange="this.form.submit()">
+      <option value="">{{.Label}}</option>
+      {{$cur := .Current}}
+      {{range .Options}}<option value="{{.Value}}" {{if eq .Value $cur}}selected{{end}}>{{.Label}}</option>{{end}}
+    </select>
+    {{end}}
+    {{.ExtraFilters}}
+    <button type="submit" class="btn btn-sm">Terapkan</button>
+    {{if .HasFilter}}<a class="btn btn-sm" href="{{.BasePath}}">Reset</a>{{end}}
+  </form>
+  <div class="o-table-wrap">
+    <table class="o-table">
+      <thead>
+        <tr>
+          {{range .Cols}}<th class="{{if .Money}}num{{end}}">{{.Label}}</th>{{end}}
+          {{if .RowLinks}}<th class="actions"></th>{{end}}
+        </tr>
+      </thead>
+      <tbody>
+        {{if not .Rows}}
+        <tr><td colspan="99" class="o-empty">Belum ada data.</td></tr>
+        {{end}}
+        {{range .Rows}}
+        {{$row := .}}
+        <tr {{if ._href}}data-href="{{._href}}"{{end}}>
+          {{range $.Cols}}<td class="{{if .Money}}num{{end}}">{{cell . $row}}</td>{{end}}
+          {{if $.RowLinks}}<td class="actions">
+            {{if eq $.Key "refunds"}}
+              {{if eq .status "requested"}}
+              <form method="post" action="/refunds/{{.id}}/approve" style="display:inline;margin:0" data-confirm="Setujui refund ini dan kembalikan stok?">
+                <input type="hidden" name="csrf" value="{{$.CSRF}}"><button type="submit" class="btn btn-sm btn-primary">Setujui</button>
+              </form>
+              {{else if eq .status "approved"}}
+              <form method="post" action="/refunds/{{.id}}/complete" style="display:inline;margin:0">
+                <input type="hidden" name="csrf" value="{{$.CSRF}}"><button type="submit" class="btn btn-sm">Selesaikan</button>
+              </form>
+              {{end}}
+            {{else if eq $.Key "shifts"}}
+              {{if eq .status "open"}}
+              <form method="post" action="/shifts/{{.id}}/close" style="display:inline-flex;gap:4px;margin:0;align-items:center" data-confirm="Tutup shift ini?">
+                <input type="hidden" name="csrf" value="{{$.CSRF}}">
+                <input type="number" name="closing_cash" min="0" step="1" placeholder="Saldo akhir" required style="height:28px;margin:0;font-size:12px;width:120px;padding:2px 6px">
+                <button type="submit" class="btn btn-sm">Tutup</button>
+              </form>
+              {{end}}
+            {{end}}
+            {{range ._actions}}<a class="btn btn-sm" href="{{.URL}}">{{.Label}}</a> {{end}}
+          </td>{{end}}
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  <div class="o-pager">
+    <span>{{.Total}} data · halaman {{.Page}} dari {{.Pages}}</span>
+    <div class="pages">
+      {{if .PrevURL}}<a href="{{.PrevURL}}">‹ Sebelumnya</a>{{end}}
+      {{range .PageNums}}{{if .Cur}}<span class="cur">{{.N}}</span>{{else}}<a href="{{.URL}}">{{.N}}</a>{{end}}{{end}}
+      {{if .NextURL}}<a href="{{.NextURL}}">Berikutnya ›</a>{{end}}
+    </div>
+  </div>
+</div>
+{{end}}
