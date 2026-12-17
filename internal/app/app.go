@@ -511,7 +511,12 @@ func (a *App) verifyCSRF(r *http.Request) bool {
 	if tok == "" {
 		tok = r.Header.Get("X-CSRF-Token")
 	}
-	return tok != "" && hmac.Equal([]byte(tok), []byte(a.csrfToken(r)))
+	computed := a.csrfToken(r)
+	c, _ := r.Cookie("fp_session")
+	cv := ""
+	if c != nil { cv = c.Value }
+	log.Printf("verifyCSRF: submitted=%s computed=%s cookie=%s", tok, computed, cv)
+	return tok != "" && hmac.Equal([]byte(tok), []byte(computed))
 }
 
 func b64(b []byte) string { return base64.RawURLEncoding.EncodeToString(b) }
