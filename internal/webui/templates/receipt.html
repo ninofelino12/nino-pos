@@ -4,12 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Struk {{.Sale.invoice_number}}</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Struk {{.Sale.invoice_number}} · FELINO POS">
+  <meta property="og:description" content="Total {{rp .Sale.total}}">
+  <meta property="og:url" content="{{.BaseURL}}/sales/{{.Sale.id}}/receipt">
+  <meta property="og:image" content="{{.BaseURL}}/static/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{.BaseURL}}/static/img/og.png">
   <link rel="stylesheet" href="/static/css/pico.min.css">
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body class="app">
 <div class="receipt-toolbar no-print">
   <button type="button" class="btn btn-primary" onclick="window.print()">Cetak Struk</button>
+  <a class="btn" href="https://wa.me/?text={{urlquery (printf "Struk %s - Total %s %s/sales/%d/receipt" .Sale.invoice_number "Rp" .Sale.total .Sale.id)}}" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
   <a class="btn" href="/sales/{{.Sale.id}}">Kembali</a>
   <a class="btn" href="/pos">Kasir</a>
 </div>

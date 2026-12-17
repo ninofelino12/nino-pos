@@ -15,6 +15,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -84,8 +85,9 @@ func loadSecret(path string) []byte {
 
 func tmplFuncs() template.FuncMap {
 	return template.FuncMap{
-		"rp": func(v any) string { return Rp(toInt(v)) },
+		"rp":      func(v any) string { return Rp(toInt(v)) },
 		"rpShort": RpShort,
+		"urlquery": func(s string) string { return url.QueryEscape(s) },
 		"cell":    cell,
 		"dict": func(kv ...any) map[string]any {
 			m := map[string]any{}
@@ -272,6 +274,11 @@ func (a *App) pageData(r *http.Request, title, active string) map[string]any {
 	if u != nil && len([]rune(u.Name)) > 0 {
 		initial = strings.ToUpper(string([]rune(u.Name)[0]))
 	}
+	scheme := "http"
+	if r.TLS != nil {
+		scheme = "https"
+	}
+	baseURL := scheme + "://" + r.Host
 	d := map[string]any{
 		"Title":   title,
 		"Active":  active,
@@ -281,6 +288,8 @@ func (a *App) pageData(r *http.Request, title, active string) map[string]any {
 		"Nav":     buildNav(u, active),
 		"Flash":   flash,
 		"Error":   errMsg,
+		"BaseURL": baseURL,
+		"Path":    r.URL.RequestURI(),
 	}
 	return d
 }

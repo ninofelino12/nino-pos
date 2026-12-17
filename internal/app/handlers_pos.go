@@ -360,7 +360,12 @@ func (a *App) handleReceipt(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	scheme := "http"
+	if r.TLS != nil {
+		scheme = "https"
+	}
 	data := map[string]any{
+		"BaseURL":       scheme + "://" + r.Host,
 		"Sale":          sale,
 		"Items":         items,
 		"StoreName":     a.setting("store_name"),

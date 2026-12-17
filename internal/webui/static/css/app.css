@@ -245,3 +245,6 @@ body.pos-body { background: #f4f5f7; }
 .item-row button { padding: 0; height: 32px; width: 32px; margin: 0; }
 @media (max-width: 760px) { .item-row { grid-template-columns: 1fr 70px 100px; } }
 code.small { font-size: 11.5px; }
+
+.wa-share{position:fixed;bottom:20px;right:20px;z-index:9999;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#25d366;color:#fff;font-weight:700;font-size:12px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:transform .15s}
+.wa-share:hover{transform:scale(1.08);color:#fff}
