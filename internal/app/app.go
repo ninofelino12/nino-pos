@@ -274,11 +274,7 @@ func (a *App) pageData(r *http.Request, title, active string) map[string]any {
 	if u != nil && len([]rune(u.Name)) > 0 {
 		initial = strings.ToUpper(string([]rune(u.Name)[0]))
 	}
-	scheme := "http"
-	if r.TLS != nil {
-		scheme = "https"
-	}
-	baseURL := scheme + "://" + r.Host
+	baseURL := a.baseURL(r)
 	d := map[string]any{
 		"Title":   title,
 		"Active":  active,
@@ -484,6 +480,21 @@ func (a *App) csrfFor(session string) string {
 	m := hmac.New(sha256.New, a.Secret)
 	m.Write([]byte("csrf|" + session))
 	return hex.EncodeToString(m.Sum(nil))
+}
+
+func (a *App) baseURL(r *http.Request) string {
+	scheme := "http"
+	if r.TLS != nil {
+		scheme = "https"
+	}
+	if proto := r.Header.Get("X-Forwarded-Proto"); proto != "" {
+		scheme = proto
+	}
+	host := r.Host
+	if h := r.Header.Get("X-Forwarded-Host"); h != "" {
+		host = h
+	}
+	return scheme + "://" + host
 }
 
 func (a *App) csrfToken(r *http.Request) string {

@@ -167,16 +167,12 @@ func (a *App) handleLoginPage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	scheme := "http"
-	if r.TLS != nil {
-		scheme = "https"
-	}
 	data := map[string]any{
 		"CSRF":   a.csrfFor(""),
 		"Email":   "",
 		"Error":   "",
 		"Flash":   r.URL.Query().Get("msg"),
-		"BaseURL": scheme + "://" + r.Host,
+		"BaseURL": a.baseURL(r),
 	}
 	a.renderBare(w, r, "login", data)
 }
@@ -198,15 +194,11 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 	var active int
 	err := a.DB.QueryRow(`SELECT id,password_hash,role,active FROM users WHERE lower(email)=?`, email).Scan(&id, &hash, &role, &active)
 	if err != nil || active == 0 || bcrypt.CompareHashAndPassword([]byte(hash), []byte(pw)) != nil {
-		scheme := "http"
-		if r.TLS != nil {
-			scheme = "https"
-		}
 		data := map[string]any{
 			"CSRF":    a.csrfFor(""),
 			"Email":    email,
 			"Error":    "Email atau password salah.",
-			"BaseURL":  scheme + "://" + r.Host,
+			"BaseURL":  a.baseURL(r),
 		}
 		w.WriteHeader(http.StatusUnauthorized)
 		a.renderBare(w, r, "login", data)
