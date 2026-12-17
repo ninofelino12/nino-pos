@@ -73,6 +73,13 @@ func New(db *sql.DB, dataDir string) (*App, error) {
 }
 
 func loadSecret(path string) []byte {
+	// Izinkan secret stabil lintas instance (penting untuk deployment serverless)
+	// via variabel lingkungan SESSION_SECRET / APP_SECRET.
+	for _, env := range []string{"SESSION_SECRET", "APP_SECRET"} {
+		if v := os.Getenv(env); len(v) >= 32 {
+			return []byte(v)
+		}
+	}
 	if b, err := os.ReadFile(path); err == nil && len(b) >= 32 {
 		return b
 	}
@@ -511,12 +518,7 @@ func (a *App) verifyCSRF(r *http.Request) bool {
 	if tok == "" {
 		tok = r.Header.Get("X-CSRF-Token")
 	}
-	computed := a.csrfToken(r)
-	c, _ := r.Cookie("fp_session")
-	cv := ""
-	if c != nil { cv = c.Value }
-	log.Printf("verifyCSRF: submitted=%s computed=%s cookie=%s", tok, computed, cv)
-	return tok != "" && hmac.Equal([]byte(tok), []byte(computed))
+	return tok != "" && hmac.Equal([]byte(tok), []byte(a.csrfToken(r)))
 }
 
 func b64(b []byte) string { return base64.RawURLEncoding.EncodeToString(b) }
